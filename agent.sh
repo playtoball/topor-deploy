@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # TOPOR remote agent: polls a private GitHub repo for commands and pushes results back.
 TOKEN_FILE=/root/.ghtok
+exec 9>/root/.a.lock
+flock -n 9 || exit 0
 REPO="playtoball/topor-ctl"
 API="https://api.github.com/repos/$REPO/contents"
 LAST=""
