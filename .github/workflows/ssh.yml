@@ -9,7 +9,7 @@ on:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 6
     steps:
       - name: ssh exec
         env:
@@ -18,12 +18,5 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq sshpass
-          for i in 1 2 3 4 5; do
-            echo "attempt $i"
-            sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-              -o ConnectTimeout=15 -o NumberOfPasswordPrompts=1 -o ServerAliveInterval=5 \
-              root@45.89.106.84 "$CMD" && exit 0
-            sleep 15
-          done
-          echo "ALL_ATTEMPTS_FAILED"
-          exit 1
+          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            -o ConnectTimeout=15 -o NumberOfPasswordPrompts=1 root@45.89.106.84 "$CMD"
