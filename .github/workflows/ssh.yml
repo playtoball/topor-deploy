@@ -18,10 +18,12 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq sshpass
-          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 root@45.89.106.84 "$CMD"
-      - name: verbose
-        if: always()
-        env:
-          SSH_PASS: ${{ secrets.SSH_PASS }}
-        run: |
-          sshpass -p "$SSH_PASS" ssh -vv -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=15 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 root@45.89.106.84 'echo CONNECTED' 2>&1 | grep -E 'Remote protocol|Authenticat|Permission|banner|Connection|denied|password' | head -12
+          for i in 1 2 3 4 5; do
+            echo "attempt $i"
+            sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+              -o ConnectTimeout=15 -o NumberOfPasswordPrompts=1 -o ServerAliveInterval=5 \
+              root@45.89.106.84 "$CMD" && exit 0
+            sleep 15
+          done
+          echo "ALL_ATTEMPTS_FAILED"
+          exit 1
