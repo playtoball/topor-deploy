@@ -1,0 +1,21 @@
+name: ssh
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'shell command on server'
+        required: true
+        default: 'uptime'
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: ssh exec
+        env:
+          SSH_PASS: ${{ secrets.SSH_PASS }}
+          CMD: ${{ inputs.cmd }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass
+          sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 root@45.89.106.84 "$CMD"
