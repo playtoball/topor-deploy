@@ -1,0 +1,17 @@
+name: probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: probe
+        run: |
+          set -x
+          for p in 22 80 443 8000 2096 8443; do
+            timeout 8 bash -c "</dev/tcp/45.89.106.84/$p" && echo "port $p OPEN" || echo "port $p closed"
+          done
+          curl -k -m 15 -s -o /dev/null -w 'https: %{http_code} in %{time_total}s\n' https://45.89.106.84/ || echo "https fail"
+          curl -m 15 -s -o /dev/null -w 'http: %{http_code} in %{time_total}s\n' http://45.89.106.84/ || echo "http fail"
+          timeout 25 bash -c 'exec 3<>/dev/tcp/45.89.106.84/22; head -c 60 <&3' || echo "no ssh banner"
