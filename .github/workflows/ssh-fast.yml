@@ -6,6 +6,10 @@ on:
         description: 'command'
         required: true
         default: 'uptime'
+      delay:
+        description: 'seconds to wait before ssh'
+        required: false
+        default: '0'
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -15,7 +19,9 @@ jobs:
         env:
           SSH_PASS: ${{ secrets.SSH_PASS }}
           CMD: ${{ inputs.cmd }}
+          DELAY: ${{ inputs.delay }}
         run: |
+          sleep ${DELAY:-0}
           printf '#!/bin/sh\necho "$SSH_PASS"\n' > /tmp/ask.sh
           chmod +x /tmp/ask.sh
           export SSH_ASKPASS=/tmp/ask.sh SSH_ASKPASS_REQUIRE=force DISPLAY=:0
