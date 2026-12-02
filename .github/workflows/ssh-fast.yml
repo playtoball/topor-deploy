@@ -1,0 +1,24 @@
+name: ssh-fast
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'command'
+        required: true
+        default: 'uptime'
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ssh
+        env:
+          SSH_PASS: ${{ secrets.SSH_PASS }}
+          CMD: ${{ inputs.cmd }}
+        run: |
+          printf '#!/bin/sh\necho "$SSH_PASS"\n' > /tmp/ask.sh
+          chmod +x /tmp/ask.sh
+          export SSH_ASKPASS=/tmp/ask.sh SSH_ASKPASS_REQUIRE=force DISPLAY=:0
+          setsid ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            -o ConnectTimeout=15 -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password \
+            -o PubkeyAuthentication=no root@45.89.106.84 "$CMD"
